@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluación Nutricional Clínica del Adulto</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: #f7f6f2; color: #1a1a18; min-height: 100vh; }
+
+header {
+  background: #1a1a18; padding: 1.75rem 2.5rem 1.4rem;
+  position: relative; overflow: hidden;
+}
+header::before { content:''; position:absolute; top:-40px; right:-40px; width:220px; height:220px; border-radius:50%; border:1px solid rgba(255,255,255,0.08); }
+header::after  { content:''; position:absolute; bottom:-20px; right:80px; width:120px; height:120px; border-radius:50%; border:1px solid rgba(255,255,255,0.06); }
+header h1 { font-family:'DM Serif Display',serif; font-size:1.75rem; color:#fff; line-height:1.2; position:relative; z-index:1; }
+header p  { margin-top:0.3rem; font-size:0.82rem; color:rgba(255,255,255,0.45); font-weight:300; position:relative; z-index:1; }
+.pill-tag { display:inline-block; background:#97C459; color:#173404; font-size:0.7rem; font-weight:500; padding:3px 10px; border-radius:20px; margin-bottom:0.6rem; letter-spacing:0.04em; text-transform:uppercase; position:relative; z-index:1; }
+
+.main-grid { display:grid; grid-template-columns:310px 1fr; min-height:calc(100vh - 110px); }
+
+/* SIDEBAR */
+.sidebar { background:#fff; border-right:1px solid #e8e6e0; padding:1.25rem 1.1rem; overflow-y:auto; }
+.sidebar h2 { font-size:0.68rem; text-transform:uppercase; letter-spacing:0.09em; color:#B4B2A9; margin-bottom:0.75rem; font-weight:500; margin-top:0.25rem; }
+.input-group { margin-bottom:0.75rem; }
+.input-group label { display:block; font-size:0.78rem; color:#5F5E5A; margin-bottom:0.25rem; }
+.input-group input, .input-group select {
+  width:100%; padding:0.45rem 0.65rem; border:1px solid #D3D1C7; border-radius:6px;
+  font-size:0.88rem; font-family:'DM Sans',sans-serif; background:#f7f6f2; color:#1a1a18;
+  transition:border-color 0.15s; outline:none;
+}
+.input-group input:focus, .input-group select:focus { border-color:#3B6D11; background:#fff; }
+.input-row { display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; }
+.input-row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.5rem; }
+.section-divider { border:none; border-top:1px solid #e8e6e0; margin:1rem 0; }
+.opt-label { font-size:0.67rem; color:#B4B2A9; margin-left:3px; }
+.calc-btn { width:100%; background:#1a1a18; color:#fff; border:none; padding:0.7rem; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:0.88rem; font-weight:500; cursor:pointer; transition:opacity 0.15s; margin-top:0.5rem; }
+.calc-btn:hover { opacity:0.82; }
+.reset-btn { width:100%; background:transparent; color:#888780; border:1px solid #D3D1C7; padding:0.45rem; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:0.8rem; cursor:pointer; margin-top:0.4rem; transition:all 0.15s; }
+.reset-btn:hover { border-color:#888780; color:#444441; }
+.error-msg { background:#FCEBEB; border:1px solid #F7C1C1; color:#A32D2D; padding:0.55rem 0.9rem; border-radius:8px; font-size:0.78rem; margin-top:0.6rem; display:none; }
+
+/* CONTENT */
+.content { padding:1.75rem; background:#f7f6f2; }
+
+.summary-bar { background:#fff; border:1px solid #e8e6e0; border-radius:12px; padding:0.9rem 1.25rem; margin-bottom:1.4rem; display:none; }
+.summary-bar.visible { display:block; }
+.summary-metrics { display:flex; gap:1.5rem; flex-wrap:wrap; align-items:center; }
+.summary-metric { display:flex; flex-direction:column; }
+.summary-metric .s-label { font-size:0.68rem; color:#888780; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:0.1rem; }
+.summary-metric .s-value { font-family:'DM Serif Display',serif; font-size:1.3rem; color:#1a1a18; line-height:1; }
+.summary-divider { width:1px; height:32px; background:#e8e6e0; }
+
+.results-header h2 { font-family:'DM Serif Display',serif; font-size:1.35rem; color:#1a1a18; margin-bottom:1.25rem; }
+
+.pillar-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(290px,1fr)); gap:1rem; }
+
+/* Extra row for additional formulas */
+.extra-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(290px,1fr)); gap:1rem; margin-top:1rem; }
+
+.pillar-card { background:#fff; border-radius:12px; border:1px solid #e8e6e0; overflow:hidden; }
+.pillar-card:hover { box-shadow:0 3px 14px rgba(0,0,0,0.06); }
+.pillar-header { padding:0.85rem 1.1rem 0.7rem; border-bottom:1px solid #f0ede8; display:flex; align-items:center; gap:0.6rem; background:#f9f8f5; }
+.pillar-icon { width:30px; height:30px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:0.8rem; }
+.pillar-header h3 { font-size:0.8rem; font-weight:500; color:#444441; line-height:1.3; }
+.pillar-number { font-size:0.67rem; color:#B4B2A9; font-weight:400; display:block; }
+.pillar-body { padding:0.85rem 1.1rem; }
+.metric-row { display:flex; justify-content:space-between; align-items:baseline; padding:0.38rem 0; border-bottom:1px solid #f0ede8; gap:0.75rem; }
+.metric-row:last-child { border-bottom:none; }
+.metric-label { font-size:0.76rem; color:#888780; flex-shrink:0; max-width:55%; }
+.metric-value { font-size:0.84rem; font-weight:500; color:#1a1a18; text-align:right; }
+.metric-note { font-size:0.68rem; color:#B4B2A9; padding:0.25rem 0; }
+
+.badge { display:inline-block; font-size:0.68rem; font-weight:500; padding:2px 8px; border-radius:20px; white-space:nowrap; }
+.badge-normal  { background:#EAF3DE; color:#27500A; }
+.badge-low     { background:#E6F1FB; color:#0C447C; }
+.badge-warning { background:#FAEEDA; color:#633806; }
+.badge-danger  { background:#FCEBEB; color:#791F1F; }
+.badge-severe  { background:#F09595; color:#501313; }
+.badge-neutral { background:#F1EFE8; color:#444441; }
+
+.empty-state { text-align:center; padding:3.5rem 2rem; color:#B4B2A9; }
+.empty-state .empty-icon { font-size:2.5rem; margin-bottom:0.75rem; opacity:0.5; }
+.empty-state h3 { font-family:'DM Serif Display',serif; font-size:1.1rem; color:#888780; margin-bottom:0.4rem; }
+.empty-state p  { font-size:0.82rem; line-height:1.6; }
+
+.formula-ref { margin-top:1.25rem; font-size:0.72rem; color:#B4B2A9; line-height:1.7; background:#fff; border:1px solid #e8e6e0; border-radius:10px; padding:0.85rem 1.1rem; }
+.formula-ref strong { color:#888780; }
+
+@media(max-width:680px){
+  .main-grid { grid-template-columns:1fr; }
+  .sidebar { border-right:none; border-bottom:1px solid #e8e6e0; }
+  .content { padding:1rem; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="pill-tag">Nutrición Clínica</div>
+  <h1>Evaluación Nutricional del Adulto</h1>
+  <p>Cuatro pilares · Fórmulas: Palafox-López &amp; Ledesma-Solano, 2ª ed.</p>
+</header>
+
+<div class="main-grid">
+<!-- ===== SIDEBAR ===== -->
+<div class="sidebar">
+
+  <h2>Datos generales</h2>
+  <div class="input-group">
+    <label>Nombre <span class="opt-label">(opcional)</span></label>
+    <input type="text" id="nombre" placeholder="Paciente"/>
+  </div>
+  <div class="input-row">
+    <div class="input-group">
+      <label>Sexo *</label>
+      <select id="sexo">
+        <option value="">—</option>
+        <option value="M">Varón</option>
+        <option value="F">Mujer</option>
+      </select>
+    </div>
+    <div class="input-group">
+      <label>Edad (años) *</label>
+      <input type="number" id="edad" placeholder="35" min="18" max="120"/>
+    </div>
+  </div>
+  <div class="input-row">
+    <div class="input-group">
+      <label>Talla (cm) *</label>
+      <input type="number" id="talla" placeholder="165" step="0.1"/>
+    </div>
+    <div class="input-group">
+      <label>Peso actual (kg) *</label>
+      <input type="number" id="peso" placeholder="70" step="0.1"/>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+  <h2>Pilar 1 — Riesgo ponderal</h2>
+  <div class="input-row">
+    <div class="input-group">
+      <label>Peso habitual (kg)</label>
+      <input type="number" id="peso_hab" placeholder="74" step="0.1"/>
+    </div>
+    <div class="input-group">
+      <label>Tiempo (semanas)</label>
+      <input type="number" id="semanas" placeholder="6"/>
+    </div>
+  </div>
+  <div class="input-group">
+    <label>Perímetro de muñeca (cm)</label>
+    <input type="number" id="muneca" placeholder="16" step="0.1"/>
+  </div>
+
+  <hr class="section-divider">
+  <h2>Pilar 2 — Riesgo cardiometabólico</h2>
+  <div class="input-row">
+    <div class="input-group">
+      <label>Cintura (cm)</label>
+      <input type="number" id="cintura" placeholder="85" step="0.1"/>
+    </div>
+    <div class="input-group">
+      <label>Cadera (cm)</label>
+      <input type="number" id="cadera" placeholder="98" step="0.1"/>
+    </div>
+  </div>
+
+  <hr class="section-divider">
+  <h2>Pilar 3 — Compartimento graso</h2>
+  <div class="input-row">
+    <div class="input-group">
+      <label>Perímetro brazo (cm)</label>
+      <input type="number" id="pb" placeholder="28" step="0.1"/>
+    </div>
+    <div class="input-group">
+      <label>Pliegue tríceps (mm)</label>
+      <input type="number" id="pt" placeholder="15" step="0.1"/>
+    </div>
+  </div>
+  <p style="font-size:0.72rem;color:#B4B2A9;margin-bottom:0.6rem;">4 pliegues para Siri (bíceps + tríceps + subescapular + supraespinal):</p>
+  <div class="input-row">
+    <div class="input-group">
+      <label>Bíceps (mm)</label>
+      <input type="number" id="p_biceps" placeholder="10" step="0.1"/>
+    </div>
+    <div class="input-group">
+      <label>Subescapular (mm)</label>
+      <input type="number" id="p_sub" placeholder="12" step="0.1"/>
+    </div>
+  </div>
+  <div class="input-group">
+    <label>Supraespinal (mm)</label>
+    <input type="number" id="p_supra" placeholder="8" step="0.1"/>
+  </div>
+
+  <div class="error-msg" id="error-msg">Completa los campos obligatorios: sexo, edad, talla y peso actual.</div>
+  <button class="calc-btn" onclick="calcular()">Calcular evaluación</button>
+  <button class="reset-btn" onclick="resetForm()">Limpiar formulario</button>
+</div>
+
+<!-- ===== CONTENT ===== -->
+<div class="content">
+  <div class="summary-bar" id="summary-bar">
+    <div class="summary-metrics" id="summary-metrics"></div>
+  </div>
+  <div id="results-area">
+    <div class="empty-state">
+      <div class="empty-icon">⚕</div>
+      <h3>Ingresa los datos del paciente</h3>
+      <p>Completa el formulario y presiona<br><strong>Calcular evaluación</strong> para obtener los resultados.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+// ---- Tabla Siri: constantes c y m por edad y sexo ----
+// Fuente: Palafox-López & Ledesma-Solano 2ª ed., pág. 356
+// Columnas: 19, 20-29, 30-39, 40-49, 50+ (y 17-72 como genérico)
+function getSiriConstants(sexo, edad) {
+  // [c, m]
+  const tablaM = [
+    { min:17, max:19,  c:1.1620, m:0.0630 },
+    { min:20, max:29,  c:1.1631, m:0.0632 },
+    { min:30, max:39,  c:1.1422, m:0.0544 },
+    { min:40, max:49,  c:1.1620, m:0.0700 },
+    { min:50, max:120, c:1.1715, m:0.0779 },
+  ];
+  const tablaF = [
+    { min:17, max:19,  c:1.1549, m:0.0678 },
+    { min:20, max:29,  c:1.1599, m:0.0717 },
+    { min:30, max:39,  c:1.1423, m:0.0632 },
+    { min:40, max:49,  c:1.1333, m:0.0612 },
+    { min:50, max:120, c:1.1339, m:0.0645 },
+  ];
+  const tabla = sexo === 'M' ? tablaM : tablaF;
+  for (const row of tabla) {
+    if (edad >= row.min && edad <= row.max) return { c: row.c, m: row.m };
+  }
+  return sexo === 'M' ? { c:1.1765, m:0.0744 } : { c:1.1765, m:0.0744 };
+}
+
+function badge(cls, txt) {
+  return `<span class="badge ${cls}">${txt}</span>`;
+}
+
+function row(label, value, note) {
+  if (value === null || value === undefined) {
+    return `<div class="metric-row"><span class="metric-label" style="color:#D3D1C7">${label}</span><span class="metric-value" style="color:#D3D1C7">— sin datos</span></div>`;
+  }
+  return `<div class="metric-row"><span class="metric-label">${label}</span><span class="metric-value">${value}</span></div>`;
+}
+
+function calcular() {
+  const errEl = document.getElementById('error-msg');
+  const sexo  = document.getElementById('sexo').value;
+  const edad  = parseFloat(document.getElementById('edad').value);
+  const talla = parseFloat(document.getElementById('talla').value);
+  const peso  = parseFloat(document.getElementById('peso').value);
+
+  if (!sexo || !edad || !talla || !peso) { errEl.style.display='block'; return; }
+  errEl.style.display = 'none';
+
+  const nombre    = document.getElementById('nombre').value || 'Paciente';
+  const peso_hab  = parseFloat(document.getElementById('peso_hab').value)  || null;
+  const semanas   = parseFloat(document.getElementById('semanas').value)    || null;
+  const muneca    = parseFloat(document.getElementById('muneca').value)     || null;
+  const cintura   = parseFloat(document.getElementById('cintura').value)    || null;
+  const cadera    = parseFloat(document.getElementById('cadera').value)     || null;
+  const pb        = parseFloat(document.getElementById('pb').value)         || null;
+  const pt        = parseFloat(document.getElementById('pt').value)         || null;
+  const p_biceps  = parseFloat(document.getElementById('p_biceps').value)   || null;
+  const p_sub     = parseFloat(document.getElementById('p_sub').value)      || null;
+  const p_supra   = parseFloat(document.getElementById('p_supra').value)    || null;
+
+  const tallam = talla / 100;
+
+  // ================================================================
+  // PILAR 1 — Evaluación global y riesgo ponderal
+  // ================================================================
+
+  // IMC (Fórmula 1)
+  const imc = peso / (tallam * tallam);
+  let clasif_imc, badge_imc;
+  if      (imc < 16)   { clasif_imc = 'Delgadez severa';    badge_imc = 'badge-severe';  }
+  else if (imc < 17)   { clasif_imc = 'Delgadez moderada';  badge_imc = 'badge-danger';  }
+  else if (imc < 18.5) { clasif_imc = 'Delgadez leve';      badge_imc = 'badge-warning'; }
+  else if (imc < 25)   { clasif_imc = 'Normal';             badge_imc = 'badge-normal';  }
+  else if (imc < 30)   { clasif_imc = 'Sobrepeso';          badge_imc = 'badge-warning'; }
+  else if (imc < 35)   { clasif_imc = 'Obesidad I';         badge_imc = 'badge-danger';  }
+  else if (imc < 40)   { clasif_imc = 'Obesidad II';        badge_imc = 'badge-danger';  }
+  else                 { clasif_imc = 'Obesidad III';        badge_imc = 'badge-severe';  }
+
+  // Complexión corporal CC = Talla/Perímetro muñeca (Fórmula 5)
+  let cc = null, cc_clasif = null;
+  if (muneca) {
+    cc = talla / muneca;
+    if (sexo === 'M') {
+      if      (cc > 10.4) { cc_clasif = 'Pequeña'; }
+      else if (cc >= 9.6) { cc_clasif = 'Mediana'; }
+      else                { cc_clasif = 'Grande';  }
+    } else {
+      if      (cc > 11.0) { cc_clasif = 'Pequeña'; }
+      else if (cc >= 10.1){ cc_clasif = 'Mediana'; }
+      else                { cc_clasif = 'Grande';  }
+    }
+  }
+
+  // Peso ideal (Lorentz, diferenciado por sexo y complexión)
+  let peso_ideal;
+  if (sexo === 'M') peso_ideal = talla - 100 - ((talla - 150) / 4);
+  else              peso_ideal = talla - 100 - ((talla - 150) / 2.5);
+
+  // Ajuste por complexión si disponible
+  if (cc_clasif === 'Pequeña') peso_ideal *= 0.90;
+  else if (cc_clasif === 'Grande') peso_ideal *= 1.10;
+
+  // Peso ajustado
+  const peso_ajustado = peso_ideal + ((peso - peso_ideal) * 0.25);
+
+  // % Pérdida de peso
+  let ppp = null, ppp_clasif = null, ppp_badge = 'badge-neutral';
+  if (peso_hab && semanas) {
+    ppp = ((peso_hab - peso) / peso_hab) * 100;
+    const s = semanas;
+    if      (s <= 1)  { if (Math.abs(ppp)<1)   { ppp_clasif='No significativa'; ppp_badge='badge-normal'; } else if(Math.abs(ppp)<=2)  { ppp_clasif='Significativa'; ppp_badge='badge-warning'; } else { ppp_clasif='Severa'; ppp_badge='badge-danger'; } }
+    else if (s <= 4)  { if (Math.abs(ppp)<5)   { ppp_clasif='No significativa'; ppp_badge='badge-normal'; } else if(Math.abs(ppp)<=10) { ppp_clasif='Significativa'; ppp_badge='badge-warning'; } else { ppp_clasif='Severa'; ppp_badge='badge-danger'; } }
+    else if (s <= 12) { if (Math.abs(ppp)<7.5) { ppp_clasif='No significativa'; ppp_badge='badge-normal'; } else if(Math.abs(ppp)<=15) { ppp_clasif='Significativa'; ppp_badge='badge-warning'; } else { ppp_clasif='Severa'; ppp_badge='badge-danger'; } }
+    else              { if (Math.abs(ppp)<10)  { ppp_clasif='No significativa'; ppp_badge='badge-normal'; } else if(Math.abs(ppp)<=20) { ppp_clasif='Significativa'; ppp_badge='badge-warning'; } else { ppp_clasif='Severa'; ppp_badge='badge-danger'; } }
+  }
+
+  // ================================================================
+  // PILAR 2 — Riesgo cardiometabólico
+  // ================================================================
+  let ict = null, ict_clasif = null, ict_badge = 'badge-neutral';
+  let rcc = null, rcc_clasif = null, rcc_badge = 'badge-neutral';
+  let cin_clasif = null, cin_badge = 'badge-neutral';
+
+  if (cintura) {
+    ict = cintura / talla;
+    if      (ict < 0.5)  { ict_clasif = 'Sin riesgo';         ict_badge = 'badge-normal';  }
+    else if (ict < 0.6)  { ict_clasif = 'Riesgo elevado';      ict_badge = 'badge-warning'; }
+    else                 { ict_clasif = 'Riesgo muy elevado';   ict_badge = 'badge-danger';  }
+
+    const uc1 = sexo === 'M' ? 94  : 80;
+    const uc2 = sexo === 'M' ? 102 : 88;
+    if      (cintura < uc1) { cin_clasif = 'Sin riesgo';         cin_badge = 'badge-normal';  }
+    else if (cintura < uc2) { cin_clasif = 'Riesgo aumentado';   cin_badge = 'badge-warning'; }
+    else                    { cin_clasif = 'Riesgo muy aumentado';cin_badge = 'badge-danger';  }
+  }
+  if (cintura && cadera) {
+    rcc = cintura / cadera;
+    const urcc = sexo === 'M' ? 0.95 : 0.85;
+    rcc_clasif = rcc > urcc ? 'Riesgo elevado' : 'Sin riesgo elevado';
+    rcc_badge  = rcc > urcc ? 'badge-danger'   : 'badge-normal';
+  }
+
+  // ================================================================
+  // PILAR 3 — Compartimento graso (reserva energética)
+  // ================================================================
+  // Fórmula 3: ABr = PB² / 4π
+  let abr = null;
+  if (pb) abr = (pb * pb) / (4 * Math.PI);
+
+  // Fórmula 2: AMBr = (PB - PT_cm × π)² / 4π  −  género (♂10, ♀6.5)
+  let ambr = null;
+  if (pb && pt) {
+    const pt_cm = pt / 10;
+    const corr_ambr = sexo === 'M' ? 10 : 6.5;
+    ambr = Math.pow(pb - (pt_cm * Math.PI), 2) / (4 * Math.PI) - corr_ambr;
+    if (ambr < 0) ambr = 0;
+  }
+
+  // Fórmula 4: AGBr = ABr − (AMBr + género)  (♂10, ♀6.5)
+  let agbr = null, agbr_clasif = null, agbr_badge = 'badge-neutral';
+  if (abr !== null && ambr !== null) {
+    const corr_agbr = sexo === 'M' ? 10 : 6.5;
+    agbr = abr - (ambr + corr_agbr);
+    if (agbr < 0) agbr = 0;
+  }
+
+  // Fórmula 6: %AGBr = AGBr / ABr × 100
+  let pct_agbr = null, pct_agbr_clasif = null, pct_agbr_badge = 'badge-neutral';
+  if (agbr !== null && abr !== null && abr > 0) {
+    pct_agbr = (agbr / abr) * 100;
+    // Referencia general: >40% mujeres, >30% hombres → exceso
+    const umbral = sexo === 'M' ? 30 : 40;
+    if      (pct_agbr < 10)      { pct_agbr_clasif = 'Depleción';  pct_agbr_badge = 'badge-danger';  }
+    else if (pct_agbr <= umbral) { pct_agbr_clasif = 'Normal';     pct_agbr_badge = 'badge-normal';  }
+    else                         { pct_agbr_clasif = 'Exceso';     pct_agbr_badge = 'badge-warning'; }
+  }
+
+  // Fórmula 7: %GCT Deurenberg = 1.20×IMC + 0.23×Edad − 10.8×género − 5.4
+  // género: ♂=1, ♀=0
+  const gen_val = sexo === 'M' ? 1 : 0;
+  const pct_gct_deur = (1.20 * imc) + (0.23 * edad) - (10.8 * gen_val) - 5.4;
+
+  // Fórmula 8: MLG = Peso − (%GCT × Peso / 100)
+  const mlg_deur = peso - (pct_gct_deur * peso / 100);
+
+  // Fórmula 9: %GCT Siri (4 pliegues)
+  let pct_gct_siri = null, mlg_siri = null, dc = null;
+  if (pt && p_biceps && p_sub && p_supra) {
+    const suma4 = pt + p_biceps + p_sub + p_supra; // en mm
+    const { c, m } = getSiriConstants(sexo, edad);
+    dc = c - (m * Math.log10(suma4));
+    pct_gct_siri = ((4.95 / dc) - 4.50) * 100;
+    mlg_siri = peso - (pct_gct_siri * peso / 100);
+  }
+
+  // Clasificación %GCT (ACSM referencia general)
+  function clasifGCT(pct, sx) {
+    if (sx === 'M') {
+      if      (pct < 5)  return { t:'Esencial (bajo)',  b:'badge-low'     };
+      else if (pct < 14) return { t:'Atlético',         b:'badge-normal'  };
+      else if (pct < 18) return { t:'Buena condición',  b:'badge-normal'  };
+      else if (pct < 25) return { t:'Aceptable',        b:'badge-warning' };
+      else               return { t:'Obesidad',         b:'badge-danger'  };
+    } else {
+      if      (pct < 10) return { t:'Esencial (bajo)',  b:'badge-low'     };
+      else if (pct < 21) return { t:'Atlético',         b:'badge-normal'  };
+      else if (pct < 25) return { t:'Buena condición',  b:'badge-normal'  };
+      else if (pct < 32) return { t:'Aceptable',        b:'badge-warning' };
+      else               return { t:'Obesidad',         b:'badge-danger'  };
+    }
+  }
+
+  const gct_d_clasif = clasifGCT(pct_gct_deur, sexo);
+  const gct_s_clasif = pct_gct_siri ? clasifGCT(pct_gct_siri, sexo) : null;
+
+  // ================================================================
+  // PILAR 4 — Compartimento somático (reserva proteica/muscular)
+  // ================================================================
+  // CMB = PB − π × PT(cm)
+  let cmb = null, cmb_clasif = null, cmb_badge = 'badge-neutral';
+  // AMBr ya calculado arriba (sin corrección de género = AMB bruta)
+  // PB corregido por IMC
+  let pb_imc_val = null;
+
+  if (pb && pt) {
+    const pt_cm = pt / 10;
+    cmb = pb - (Math.PI * pt_cm);
+
+    // Clasificación CMB (valores de referencia p15/p85 Frisancho)
+    const ref_bajo_cmb = sexo === 'M' ? 23.1 : 21.9;
+    const ref_alto_cmb = sexo === 'M' ? 31.0 : 28.5;
+    if      (cmb < ref_bajo_cmb) { cmb_clasif = 'Depleción muscular';  cmb_badge = 'badge-danger';  }
+    else if (cmb <= ref_alto_cmb){ cmb_clasif = 'Normal';              cmb_badge = 'badge-normal';  }
+    else                         { cmb_clasif = 'Adecuada reserva';    cmb_badge = 'badge-normal';  }
+  }
+
+  if (pb) {
+    pb_imc_val = pb / Math.sqrt(imc);
+  }
+
+  // ================================================================
+  // RENDER
+  // ================================================================
+  document.getElementById('summary-metrics').innerHTML = `
+    <div class="summary-metric">
+      <span class="s-label">Paciente</span>
+      <span class="s-value" style="font-size:0.95rem;font-family:'DM Sans',sans-serif;font-weight:500;margin-top:5px">${nombre}</span>
+    </div>
+    <div class="summary-divider"></div>
+    <div class="summary-metric">
+      <span class="s-label">IMC</span>
+      <span class="s-value">${imc.toFixed(1)}</span>
+    </div>
+    <div class="summary-divider"></div>
+    <div class="summary-metric">
+      <span class="s-label">Estado nutricional</span>
+      <span class="s-value" style="font-size:0.88rem;font-family:'DM Sans',sans-serif;font-weight:500;margin-top:5px">${clasif_imc}</span>
+    </div>
+    <div class="summary-divider"></div>
+    <div class="summary-metric">
+      <span class="s-label">%GCT Deurenberg</span>
+      <span class="s-value">${pct_gct_deur.toFixed(1)}<span style="font-size:0.85rem">%</span></span>
+    </div>
+    <div class="summary-divider"></div>
+    <div class="summary-metric">
+      <span class="s-label">Peso ideal</span>
+      <span class="s-value">${peso_ideal.toFixed(1)}<span style="font-size:0.85rem"> kg</span></span>
+    </div>
+  `;
+  document.getElementById('summary-bar').classList.add('visible');
+
+  // --- PILAR 1 ---
+  const p1 = `<div class="pillar-card">
+    <div class="pillar-header">
+      <div class="pillar-icon" style="background:#E1F5EE">🏋️</div>
+      <div><span class="pillar-number">Pilar 1</span><h3>Evaluación global y riesgo ponderal</h3></div>
+    </div>
+    <div class="pillar-body">
+      ${row('IMC (kg/m²)', `${imc.toFixed(2)} ${badge(badge_imc, clasif_imc)}`)}
+      ${row('Peso ideal — Lorentz' + (cc_clasif ? ` (${cc_clasif})` : ''), `${peso_ideal.toFixed(1)} kg`)}
+      ${row('Peso ajustado', `${peso_ajustado.toFixed(1)} kg`)}
+      ${cc !== null ? row('Complexión corporal (CC)', `${cc.toFixed(2)} → ${cc_clasif}`) : row('Complexión corporal (CC)', null)}
+      ${ppp !== null
+        ? row('% pérdida de peso', `${Math.abs(ppp).toFixed(1)}% (${semanas} sem) ${badge(ppp_badge, ppp_clasif)}`)
+        : row('% pérdida de peso', null)}
+      <div class="metric-note">Lorentz: ♂ Talla−100−(T−150)/4 · ♀ Talla−100−(T−150)/2.5 · Peso adj = PI+(Preal−PI)×0.25</div>
+    </div>
+  </div>`;
+
+  // --- PILAR 2 ---
+  const p2 = `<div class="pillar-card">
+    <div class="pillar-header">
+      <div class="pillar-icon" style="background:#FCEBEB">❤️</div>
+      <div><span class="pillar-number">Pilar 2</span><h3>Riesgo cardiometabólico</h3></div>
+    </div>
+    <div class="pillar-body">
+      ${cintura ? row('Circunferencia cintura', `${cintura} cm → ${badge(cin_badge, cin_clasif)}`) : row('Circunferencia cintura', null)}
+      ${ict !== null ? row('ICT (cintura/talla)', `${ict.toFixed(3)} → ${badge(ict_badge, ict_clasif)}`) : row('ICT', null)}
+      ${rcc !== null ? row('RCC (cintura/cadera)', `${rcc.toFixed(3)} → ${badge(rcc_badge, rcc_clasif)}`) : row('RCC', null)}
+      <div class="metric-note">Corte cintura: ♂ 94/102 cm · ♀ 80/88 cm · RCC riesgo: ♂ >0.95 · ♀ >0.85 · ICT riesgo: ≥0.5</div>
+    </div>
+  </div>`;
+
+  // --- PILAR 3 ---
+  const p3 = `<div class="pillar-card">
+    <div class="pillar-header">
+      <div class="pillar-icon" style="background:#FAEEDA">🫀</div>
+      <div><span class="pillar-number">Pilar 3</span><h3>Reserva energética — compartimento graso</h3></div>
+    </div>
+    <div class="pillar-body">
+      ${abr  !== null ? row('ABr — Área del brazo (cm²)',       `${abr.toFixed(2)}`) : row('ABr', null)}
+      ${ambr !== null ? row('AMBr — Área musc. brazo (cm²)',    `${ambr.toFixed(2)}`) : row('AMBr', null)}
+      ${agbr !== null ? row('AGBr — Área grasa brazo (cm²)',    `${agbr.toFixed(2)}`) : row('AGBr', null)}
+      ${pct_agbr !== null ? row('%AGBr (AGBr/ABr×100)', `${pct_agbr.toFixed(1)}% ${badge(pct_agbr_badge, pct_agbr_clasif)}`) : row('%AGBr', null)}
+      ${row('%GCT Deurenberg (Fórmula 7)', `${pct_gct_deur.toFixed(1)}% ${badge(gct_d_clasif.b, gct_d_clasif.t)}`)}
+      ${row('MLG Deurenberg (kg)', `${mlg_deur.toFixed(1)} kg`)}
+      ${pct_gct_siri !== null
+        ? row('%GCT Siri — 4 pliegues (Fórmula 9)', `${pct_gct_siri.toFixed(1)}% ${badge(gct_s_clasif.b, gct_s_clasif.t)}`)
+        : row('%GCT Siri (4 pliegues)', null)}
+      ${mlg_siri !== null ? row('MLG Siri (kg)', `${mlg_siri.toFixed(1)} kg`) : ''}
+      ${dc !== null ? row('Densidad corporal (DC)', `${dc.toFixed(4)}`) : ''}
+      <div class="metric-note">ABr=PB²/4π · AMBr=(PB−PT_cm×π)²/4π−género(♂10,♀6.5) · AGBr=ABr−(AMBr+género) · %GCT=1.20×IMC+0.23×Edad−10.8×g−5.4 · DC=c−(m×log₁₀Σpliegues)</div>
+    </div>
+  </div>`;
+
+  // --- PILAR 4 ---
+  const p4 = `<div class="pillar-card">
+    <div class="pillar-header">
+      <div class="pillar-icon" style="background:#EAF3DE">💪</div>
+      <div><span class="pillar-number">Pilar 4</span><h3>Reserva proteica — compartimento somático</h3></div>
+    </div>
+    <div class="pillar-body">
+      ${cmb !== null ? row('CMB — Circ. muscular brazo (cm)', `${cmb.toFixed(1)} ${badge(cmb_badge, cmb_clasif)}`) : row('CMB', null)}
+      ${ambr !== null ? row('AMBr — Área muscular brazo (cm²)', `${ambr.toFixed(2)}`) : row('AMBr', null)}
+      ${pb_imc_val !== null ? row('PB corregido por IMC', `${pb_imc_val.toFixed(2)} cm`) : row('PB corregido por IMC', null)}
+      <div class="metric-note">CMB = PB − (π × PT_cm) · AMBr = (PB−PT_cm×π)²/4π − género · PB/√IMC · Ref CMB depleción: ♂ &lt;23.1 · ♀ &lt;21.9 cm</div>
+    </div>
+  </div>`;
+
+  document.getElementById('results-area').innerHTML = `
+    <div class="results-header"><h2>Resultados — ${nombre}</h2></div>
+    <div class="pillar-grid">${p1}${p2}${p3}${p4}</div>
+    <div class="formula-ref">
+      <strong>Fuente de fórmulas:</strong> Palafox-López ME, Ledesma-Solano JA. Manual de fórmulas y tablas para la intervención nutriológica. 2ª ed. · IMC OMS · Complexión: talla/perímetro muñeca · Lorentz · Siri 1956 (DC) · Deurenberg 1991 (%GCT) · Frisancho (CMB/AMB)
+    </div>
+  `;
+}
+
+function resetForm() {
+  ['nombre','sexo','edad','talla','peso','peso_hab','semanas','muneca','cintura','cadera','pb','pt','p_biceps','p_sub','p_supra'].forEach(id => {
+    const el = document.getElementById(id);
+    el.tagName === 'SELECT' ? el.value = '' : el.value = '';
+  });
+  document.getElementById('error-msg').style.display = 'none';
+  document.getElementById('summary-bar').classList.remove('visible');
+  document.getElementById('results-area').innerHTML = `
+    <div class="empty-state">
+      <div class="empty-icon">⚕</div>
+      <h3>Ingresa los datos del paciente</h3>
+      <p>Completa el formulario y presiona<br><strong>Calcular evaluación</strong> para obtener los resultados.</p>
+    </div>`;
+}
+</script>
+</body>
+</html>
