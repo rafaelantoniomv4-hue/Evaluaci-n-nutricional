@@ -118,8 +118,8 @@ header p  { margin-top:0.3rem; font-size:0.82rem; color:rgba(255,255,255,0.45); 
       <label>Sexo *</label>
       <select id="sexo">
         <option value="">—</option>
-        <option value="M">Varón</option>
-        <option value="F">Mujer</option>
+        <option value="M">Masculino</option>
+        <option value="F">Femenino</option>
       </select>
     </div>
     <div class="input-group">
@@ -309,14 +309,11 @@ function calcular() {
     }
   }
 
-  // Peso ideal (Lorentz, diferenciado por sexo y complexión)
+  // Peso ideal (Lorentz) — fórmula pura, sin modificar por complexión
+  // La complexión corporal (CC) es solo informativa para contextualizar el resultado
   let peso_ideal;
   if (sexo === 'M') peso_ideal = talla - 100 - ((talla - 150) / 4);
   else              peso_ideal = talla - 100 - ((talla - 150) / 2.5);
-
-  // Ajuste por complexión si disponible
-  if (cc_clasif === 'Pequeña') peso_ideal *= 0.90;
-  else if (cc_clasif === 'Grande') peso_ideal *= 1.10;
 
   // Peso ajustado
   const peso_ajustado = peso_ideal + ((peso - peso_ideal) * 0.25);
@@ -351,11 +348,19 @@ function calcular() {
     else if (cintura < uc2) { cin_clasif = 'Riesgo aumentado';   cin_badge = 'badge-warning'; }
     else                    { cin_clasif = 'Riesgo muy aumentado';cin_badge = 'badge-danger';  }
   }
+  // PCiPCa — Yusuf et al., 2005 (3 niveles por sexo)
+  let pciPca_clasif = null, pciPca_badge = 'badge-neutral';
   if (cintura && cadera) {
     rcc = cintura / cadera;
-    const urcc = sexo === 'M' ? 0.95 : 0.85;
-    rcc_clasif = rcc > urcc ? 'Riesgo elevado' : 'Sin riesgo elevado';
-    rcc_badge  = rcc > urcc ? 'badge-danger'   : 'badge-normal';
+    if (sexo === 'M') {
+      if      (rcc <= 0.95) { pciPca_clasif = 'Riesgo bajo para la salud';      pciPca_badge = 'badge-normal';  }
+      else if (rcc <= 1.0)  { pciPca_clasif = 'Riesgo moderado para la salud';  pciPca_badge = 'badge-warning'; }
+      else                  { pciPca_clasif = 'Riesgo alto para la salud';       pciPca_badge = 'badge-danger';  }
+    } else {
+      if      (rcc <= 0.80) { pciPca_clasif = 'Riesgo bajo para la salud';      pciPca_badge = 'badge-normal';  }
+      else if (rcc <= 0.85) { pciPca_clasif = 'Riesgo moderado para la salud';  pciPca_badge = 'badge-warning'; }
+      else                  { pciPca_clasif = 'Riesgo alto para la salud';       pciPca_badge = 'badge-danger';  }
+    }
   }
 
   // ================================================================
@@ -495,9 +500,9 @@ function calcular() {
     </div>
     <div class="pillar-body">
       ${row('IMC (kg/m²)', `${imc.toFixed(2)} ${badge(badge_imc, clasif_imc)}`)}
-      ${row('Peso ideal — Lorentz' + (cc_clasif ? ` (${cc_clasif})` : ''), `${peso_ideal.toFixed(1)} kg`)}
+      ${row('Peso ideal — Lorentz', `${peso_ideal.toFixed(1)} kg`)}
       ${row('Peso ajustado', `${peso_ajustado.toFixed(1)} kg`)}
-      ${cc !== null ? row('Complexión corporal (CC)', `${cc.toFixed(2)} → ${cc_clasif}`) : row('Complexión corporal (CC)', null)}
+      ${cc !== null ? row('Complexión corporal (CC)', `${cc.toFixed(2)} → ${cc_clasif} (referencia)`) : row('Complexión corporal (CC)', null)}
       ${ppp !== null
         ? row('% pérdida de peso', `${Math.abs(ppp).toFixed(1)}% (${semanas} sem) ${badge(ppp_badge, ppp_clasif)}`)
         : row('% pérdida de peso', null)}
@@ -512,10 +517,10 @@ function calcular() {
       <div><span class="pillar-number">Pilar 2</span><h3>Riesgo cardiometabólico</h3></div>
     </div>
     <div class="pillar-body">
-      ${cintura ? row('Circunferencia cintura', `${cintura} cm → ${badge(cin_badge, cin_clasif)}`) : row('Circunferencia cintura', null)}
-      ${ict !== null ? row('ICT (cintura/talla)', `${ict.toFixed(3)} → ${badge(ict_badge, ict_clasif)}`) : row('ICT', null)}
-      ${rcc !== null ? row('RCC (cintura/cadera)', `${rcc.toFixed(3)} → ${badge(rcc_badge, rcc_clasif)}`) : row('RCC', null)}
-      <div class="metric-note">Corte cintura: ♂ 94/102 cm · ♀ 80/88 cm · RCC riesgo: ♂ >0.95 · ♀ >0.85 · ICT riesgo: ≥0.5</div>
+      ${cintura ? row('Circunferencia de cintura', `${cintura} cm → ${badge(cin_badge, cin_clasif)}`) : row('Circunferencia de cintura', null)}
+      ${ict !== null ? row('PcT — Cintura/Talla (Srinivasan, 2009)', `${ict.toFixed(3)} → ${badge(ict_badge, ict_clasif)}`) : row('PcT — Cintura/Talla', null)}
+      ${rcc !== null ? row('PCiPCa — Cintura/Cadera (Yusuf, 2005)', `${rcc.toFixed(3)} → ${badge(pciPca_badge, pciPca_clasif)}`) : row('PCiPCa — Cintura/Cadera', null)}
+      <div class="metric-note">Corte cintura: ♂ 94/102 cm · ♀ 80/88 cm &nbsp;·&nbsp; PcT riesgo cardiometabólico: ≥0.50 &nbsp;·&nbsp; PCiPCa ♂ ≤0.95 bajo · 0.96-1.0 moderado · >1.0 alto &nbsp;·&nbsp; PCiPCa ♀ ≤0.80 bajo · 0.81-0.85 moderado · >0.85 alto</div>
     </div>
   </div>`;
 
